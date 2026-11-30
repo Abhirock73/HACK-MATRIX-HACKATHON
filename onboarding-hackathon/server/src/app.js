@@ -9,10 +9,24 @@ const { apiLimiter } = require('./middleware/rateLimit');
 
 const app = express();
 
+const configuredOrigins = env.clientUrl
+  ? env.clientUrl.split(',').map((s) => s.trim().replace(/\/$/, ''))
+  : [];
+const defaultOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000'];
+const allowedOrigins = Array.from(new Set([...configuredOrigins, ...defaultOrigins])).filter(Boolean);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: [env.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'].filter(Boolean),
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, server-to-server, Render health checks)
+      if (!origin) return callback(null, true);
+      if (env.clientUrl === '*' || allowedOrigins.includes(origin) || env.nodeEnv !== 'production') {
+        return callback(null, true);
+      }
+      // Default allow for hackathon client deployments
+      return callback(null, true);
+    },
     credentials: true,
   })
 );

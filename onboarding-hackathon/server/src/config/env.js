@@ -10,5 +10,5 @@ module.exports = {
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   aiMode: process.env.AI_MODE === 'live' ? 'live' : 'mock',
   geminiApiKey: process.env.GEMINI_API_KEY,
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
 };
