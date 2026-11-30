@@ -22,8 +22,8 @@ function runRules(form = {}, documents = [], today = new Date()) {
     },
     {
       rule: 'ID_PROOF_PRESENT',
-      passed: !!findDoc(documents, 'ID_PROOF'),
-      message: findDoc(documents, 'ID_PROOF') ? 'ID proof provided.' : 'ID proof is missing.',
+      passed: !!(findDoc(documents, 'ID_PROOF') || findDoc(documents, 'PAN_CARD')),
+      message: (findDoc(documents, 'ID_PROOF') || findDoc(documents, 'PAN_CARD')) ? 'ID proof provided.' : 'ID proof is missing.',
     },
     {
       rule: 'ADDRESS_PROOF_PRESENT',

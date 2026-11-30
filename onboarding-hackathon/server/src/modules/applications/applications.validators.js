@@ -23,7 +23,7 @@ const idRule = [param('id').isMongoId().withMessage('is not a valid id')];
 
 const documentRules = [
   ...idRule,
-  body('type').isIn(Object.values(DOCUMENT_TYPES)).withMessage('must be ID_PROOF or ADDRESS_PROOF'),
+  body('type').isIn(Object.values(DOCUMENT_TYPES)).withMessage(`must be one of ${Object.values(DOCUMENT_TYPES).join(', ')}`),
 ];
 
 module.exports = { formRules, idRule, documentRules };

@@ -77,7 +77,7 @@ function compareName(formVal, docVal) {
   if (a === b) return null;
 
   const severity = isMiddleInitialDiff(a, b) ? 'LOW' : 'HIGH';
-  return { field: 'fullName', formValue: formVal, documentValue: docVal, severity };
+  return { field: 'fullName', formValue: formVal, docValue: docVal, documentValue: docVal, severity };
 }
 
 function compareDob(formVal, docVal) {
@@ -86,7 +86,7 @@ function compareDob(formVal, docVal) {
   // Both unparseable — treat as equal to avoid false positives
   if (!a && !b) return null;
   if (a && b && a === b) return null;
-  return { field: 'dob', formValue: formVal, documentValue: docVal, severity: 'HIGH' };
+  return { field: 'dob', formValue: formVal, docValue: docVal, documentValue: docVal, severity: 'HIGH' };
 }
 
 /**
@@ -107,6 +107,7 @@ function compareAddress(formVal, docVal) {
   return {
     field: 'address',
     formValue:    formVal,
+    docValue:     docVal,
     documentValue: docVal,
     severity: addressSeverity(a, b),
   };

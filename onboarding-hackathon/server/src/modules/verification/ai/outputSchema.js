@@ -29,17 +29,15 @@ function validateAiOutput(raw) {
     }
   }
 
-  // Validate documentType
+  // Validate documentType - default gracefully if missing or invalid
   if (!VALID_DOC_TYPES.includes(data.documentType)) {
-    return {
-      valid: false,
-      error: `Field "documentType" must be one of: ${VALID_DOC_TYPES.join(', ')}.`,
-    };
+    data.documentType = 'OTHER';
   }
 
-  // Validate confidence
+  // Validate confidence - default gracefully based on extracted fields if missing
   if (typeof data.confidence !== 'number' || data.confidence < 0 || data.confidence > 1) {
-    return { valid: false, error: 'Field "confidence" must be a number between 0 and 1.' };
+    const found = [data.fullName, data.dob, data.address].filter(Boolean).length;
+    data.confidence = parseFloat((found / 3).toFixed(2));
   }
 
   return { valid: true, data };

@@ -12,12 +12,16 @@ const { findDoc }                    = require('./utils');
 
 const FALLBACK = (flags = []) => ({
   status: STATUS.READY_FOR_REVIEW,
+  nextStatus: STATUS.READY_FOR_REVIEW,
   ruleResults: [],
   aiResult: {
+    extractedFields: { fullName: null, dob: null, address: null },
     extracted:       { fullName: null, dob: null, address: null },
     mismatches:      [],
+    riskFlags:       flags,
     flags,
-    customerMessage: 'Your application has been sent for review. A bank reviewer will make the final decision.',
+    suggestedMessage: 'Your application has been sent for review. A bank reviewer will make the final decision.',
+    customerMessage:  'Your application has been sent for review. A bank reviewer will make the final decision.',
     confidence:      0,
     model:           'unavailable',
     isMock:          true,
@@ -48,11 +52,11 @@ async function verify({ form = {}, documents = [] }) {
       }
     }
 
-    // ── Step 3: AI extract — ID proof ─────────────────────────────────────────
-    const idDoc      = findDoc(documents, 'ID_PROOF');
+    // ── Step 3: AI extract — ID proof (or PAN card) ──────────────────────────
+    const idDoc      = findDoc(documents, 'ID_PROOF') || findDoc(documents, 'PAN_CARD');
     const idResult   = idDoc
       ? await extractWithValidation(() =>
-          extractFields('ID_PROOF', maskPersonalData(idDoc.text || ''))
+          extractFields(idDoc.type, maskPersonalData(idDoc.text || ''))
         )
       : { ok: false, flag: 'NO_DOCUMENT' };
 
@@ -102,11 +106,15 @@ async function verify({ form = {}, documents = [] }) {
 
     return {
       status,
+      nextStatus: status,
       ruleResults,
       aiResult: {
+        extractedFields: extracted,
         extracted,
         mismatches,
+        riskFlags: flags,
         flags,
+        suggestedMessage: customerMessage,
         customerMessage,
         confidence,
         model,

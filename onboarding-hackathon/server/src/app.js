@@ -10,7 +10,12 @@ const { apiLimiter } = require('./middleware/rateLimit');
 const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: env.clientUrl }));
+app.use(
+  cors({
+    origin: [env.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'].filter(Boolean),
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: '100kb' }));
 if (env.nodeEnv !== 'test') app.use(morgan('dev'));
 

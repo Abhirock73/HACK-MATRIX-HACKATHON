@@ -13,7 +13,11 @@ const CUSTOMER_EDITABLE = [STATUS.DRAFT, STATUS.NEEDS_INFO];
 
 const ROLES = Object.freeze({ CUSTOMER: 'customer', REVIEWER: 'reviewer' });
 
-const DOCUMENT_TYPES = Object.freeze({ ID_PROOF: 'ID_PROOF', ADDRESS_PROOF: 'ADDRESS_PROOF' });
+const DOCUMENT_TYPES = Object.freeze({
+  ID_PROOF: 'ID_PROOF',
+  ADDRESS_PROOF: 'ADDRESS_PROOF',
+  PAN_CARD: 'PAN_CARD',
+});
 
 const DECISIONS = Object.freeze({ APPROVE: 'APPROVE', REJECT: 'REJECT', REQUEST_INFO: 'REQUEST_INFO' });
 

@@ -103,7 +103,8 @@ async function submit(id, customerId) {
 
   // Only these two outcomes are allowed from verification. Anything else goes to a human.
   const allowed = [STATUS.NEEDS_INFO, STATUS.READY_FOR_REVIEW];
-  const nextStatus = allowed.includes(result.nextStatus) ? result.nextStatus : STATUS.READY_FOR_REVIEW;
+  const determinedStatus = result.status || result.nextStatus;
+  const nextStatus = allowed.includes(determinedStatus) ? determinedStatus : STATUS.READY_FOR_REVIEW;
 
   app.ruleResults = result.ruleResults || [];
   app.aiResult = result.aiResult || null;

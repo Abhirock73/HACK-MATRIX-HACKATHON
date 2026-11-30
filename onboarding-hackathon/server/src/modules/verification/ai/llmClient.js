@@ -3,17 +3,19 @@
 const { mockExtract } = require('./mock');
 const { SYSTEM_PROMPT, buildUserPrompt } = require('./prompts');
 
-const MODEL_NAME = 'gemini-1.5-flash';
 const TIMEOUT_MS = 15000;
 
-const API_KEY  = process.env.GEMINI_API_KEY || '';
-const AI_MODE  = process.env.AI_MODE || '';
-const USE_MOCK = AI_MODE !== 'live' || !API_KEY;
+function isLiveMode() {
+  const apiKey = process.env.GEMINI_API_KEY || '';
+  const aiMode = process.env.AI_MODE || '';
+  return aiMode === 'live' && Boolean(apiKey);
+}
 
 function getAiInfo() {
+  const live = isLiveMode();
   return {
-    model:  USE_MOCK ? 'mock' : MODEL_NAME,
-    isMock: USE_MOCK,
+    model: live ? (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite') : 'mock',
+    isMock: !live,
   };
 }
 
@@ -37,10 +39,12 @@ function parseJsonResponse(raw) {
 async function extractFieldsLive(docType, maskedText) {
   // Lazy-require so the package is only loaded when actually needed
   const { GoogleGenerativeAI } = require('@google/generative-ai');
+  const apiKey = process.env.GEMINI_API_KEY || '';
+  const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
-  const genAI = new GoogleGenerativeAI(API_KEY);
+  const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
-    model: MODEL_NAME,
+    model: modelName,
     systemInstruction: SYSTEM_PROMPT,
     generationConfig: {
       temperature: 0,
@@ -56,7 +60,7 @@ async function extractFieldsLive(docType, maskedText) {
 }
 
 async function extractFields(docType, maskedText) {
-  if (USE_MOCK) {
+  if (!isLiveMode()) {
     return mockExtract(docType, maskedText);
   }
 
