@@ -5,6 +5,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const env = require('./config/env');
 const errorHandler = require('./middleware/errorHandler');
+const { apiLimiter } = require('./middleware/rateLimit');
 
 const app = express();
 
@@ -17,10 +18,10 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, data: { status: 'ok', aiMode: env.aiMode } });
 });
 
-// TODO (B): mount module routes
-// app.use('/api/auth', require('./modules/auth/auth.routes'));
-// app.use('/api/applications', require('./modules/applications/applications.routes'));
-// app.use('/api/reviewer', require('./modules/reviewer/reviewer.routes'));
+app.use('/api', apiLimiter);
+app.use('/api/auth', require('./modules/auth/auth.routes'));
+app.use('/api/applications', require('./modules/applications/applications.routes'));
+app.use('/api/reviewer', require('./modules/reviewer/reviewer.routes'));
 
 app.use((req, res) => {
   res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Route not found' } });
