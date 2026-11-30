@@ -1,6 +1,6 @@
 // Reviewer queue: filter by status, see warning flags and mismatch counts at a glance.
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { reviewerApi } from '../api/services';
 import { RISK_FLAG_LABELS, STATUS_META, formatDate } from '../utils/constants';
 import StatusBadge from '../components/StatusBadge';
@@ -11,10 +11,20 @@ const FILTERS = ['READY_FOR_REVIEW', 'NEEDS_INFO', 'APPROVED', 'REJECTED', ''];
 
 export default function ReviewerDashboardPage() {
   const navigate = useNavigate();
-  const [status, setStatus] = useState('READY_FOR_REVIEW');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawStatus = searchParams.get('status');
+  const status = rawStatus !== null ? rawStatus : 'READY_FOR_REVIEW';
   const [applications, setApplications] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+
+  const handleFilterChange = (newStatus) => {
+    if (newStatus) {
+      setSearchParams({ status: newStatus });
+    } else {
+      setSearchParams({ status: '' });
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -39,7 +49,7 @@ export default function ReviewerDashboardPage() {
             <button
               key={s || 'ALL'}
               type="button"
-              onClick={() => setStatus(s)}
+              onClick={() => handleFilterChange(s)}
               className={`rounded-full px-3 py-1 text-sm ${
                 status === s ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
               }`}

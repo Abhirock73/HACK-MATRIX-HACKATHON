@@ -1,8 +1,8 @@
 // Login for customers and reviewers + sign-up for new customers.
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { homeFor } from '../utils/constants';
+import { ROLES, homeFor } from '../utils/constants';
 import FormField from '../components/FormField';
 import Button from '../components/Button';
 import Alert from '../components/Alert';
@@ -12,12 +12,30 @@ const EMPTY = { name: '', email: '', password: '' };
 export default function LoginPage() {
   const { user, login, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [values, setValues] = useState(EMPTY);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  if (user) return <Navigate to={homeFor(user.role)} replace />;
+  const rawFrom = location.state?.from;
+  const targetPath = typeof rawFrom === 'string' ? rawFrom : rawFrom?.pathname;
+  const isSessionExpired = location.search.includes('expired=1');
+
+  // Compute destination taking user role into account
+  const getDestination = (role) => {
+    if (targetPath && targetPath !== '/login' && targetPath !== '/') {
+      if (role === ROLES.REVIEWER && targetPath.startsWith('/reviewer')) {
+        return targetPath;
+      }
+      if (role === ROLES.CUSTOMER && (targetPath.startsWith('/apply') || targetPath.startsWith('/status'))) {
+        return targetPath;
+      }
+    }
+    return homeFor(role);
+  };
+
+  if (user) return <Navigate to={getDestination(user.role)} replace />;
 
   const isRegister = mode === 'register';
 
@@ -49,7 +67,7 @@ export default function LoginPage() {
       const loggedIn = isRegister
         ? await register(values.name.trim(), values.email.trim(), values.password)
         : await login(values.email.trim(), values.password);
-      navigate(homeFor(loggedIn.role), { replace: true });
+      navigate(getDestination(loggedIn.role), { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -64,6 +82,12 @@ export default function LoginPage() {
         <p className="mt-1 text-sm text-slate-500">
           {isRegister ? 'Create an account to open a savings account.' : 'Log in to continue.'}
         </p>
+
+        {isSessionExpired && (
+          <div className="mt-4">
+            <Alert type="warning">Your session has expired. Please log in again.</Alert>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           {isRegister && (

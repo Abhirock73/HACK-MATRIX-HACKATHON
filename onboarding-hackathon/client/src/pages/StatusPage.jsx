@@ -1,6 +1,6 @@
 // Shows the customer where their application is and, if needed, what to fix.
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { applicationApi } from '../api/services';
 import { EDITABLE_STATUSES, FIELD_LABELS, formatDate } from '../utils/constants';
 import StatusBadge from '../components/StatusBadge';
@@ -17,6 +17,7 @@ const STATUS_TEXT = {
 };
 
 export default function StatusPage() {
+  const location = useLocation();
   const [application, setApplication] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -55,6 +56,8 @@ export default function StatusPage() {
 
   return (
     <div className="space-y-6">
+      {location.state?.info && <Alert type="info">{location.state.info}</Alert>}
+
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-slate-800">Application status</h1>
