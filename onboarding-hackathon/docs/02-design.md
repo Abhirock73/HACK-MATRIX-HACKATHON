@@ -57,9 +57,9 @@ The project has three separate parts, each in its own folder and each owned by o
 
 | Folder | What it is | Owner |
 |---|---|---|
-| `frontend/` | The website people use (React) | Member A |
-| `backend/` | The API that holds the logic, security and database access (Express) | Member B |
-| `ai/` | The verification engine: rules + AI + comparison (a separate Node package) | Member C |
+| `frontend/` | onboarding-hackathon/client/ | Vivek Kumar |
+| `backend/` | onboarding-hackathon/server/ (except src/modules/verification) | Abhishek Kumar Sah |
+| `ai/` | AI / Verification	server/src/modules/verification/, server/tests/verification/, sample-data/, server/scripts/eval-ai.js | Sachin Kumar |
 
 How they connect:
 - The **frontend** talks to the **backend** only through a REST API (JSON), sending a login token with each request.
