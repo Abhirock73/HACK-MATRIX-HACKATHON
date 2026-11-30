@@ -30,7 +30,7 @@
 
 ## 2. User journey
 
-![User journey](diagrams/user-journey.png)
+![User journey](diagrams/user%20journey.jpeg)
 
 **Customer**
 1. Registers or logs in.
@@ -51,7 +51,7 @@
 
 ## 3. Architecture
 
-![Architecture](diagrams/architecture.png)
+![Architecture](diagrams/architecture.jpeg)
 
 The project has three separate parts, each in its own folder and each owned by one team member:
 
@@ -118,7 +118,7 @@ How they connect:
 
 ### Status flow
 
-![Status flow](diagrams/status-flow.png)
+![Status flow](diagrams/application%20status%20flow.jpeg)
 
 | Status | Meaning |
 |---|---|
@@ -155,7 +155,7 @@ The full list of endpoints and JSON formats is in [`api-contract.md`](api-contra
 
 ## 7. AI design
 
-![Verification pipeline](diagrams/ai-pipeline.png)
+![Verification pipeline](diagrams/verification%20pipeline.jpeg)
 
 ### What AI does, and what it does not do
 
