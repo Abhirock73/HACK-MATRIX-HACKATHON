@@ -5,9 +5,9 @@
 ## Team
 | Name | Role | GitHub |
 |---|---|---|
-| _Member A_ | Frontend & UX | @_username_ |
-| _Member B_ | Backend, Data & Security (Leader) | @_username_ |
-| _Member C_ | Verification Engine (Rules + AI) | @_username_ |
+| Vivek Kumar | Frontend & UX | Vivek0110 |
+| Abhishek Kumar Sah | Backend, Data & Security  | Abhirock73 |
+| Sachin Kumar | Verification Engine (Rules + AI) | Sachins40 |
 
 ## Selected problem
 Customers opening a savings account at a (fictional) retail bank often submit applications with **missing documents** or **details that don't match their documents** (name, date of birth, address). Reviewers discover this late, contact the customer, and wait — causing days of avoidable delay for both sides.
