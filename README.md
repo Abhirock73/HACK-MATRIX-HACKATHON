@@ -5,7 +5,7 @@
 
 ![Stack](https://img.shields.io/badge/stack-MERN-3C873A) ![AI](https://img.shields.io/badge/AI-Gemini-4285F4) ![DB](https://img.shields.io/badge/DB-MongoDB%20Atlas-47A248) ![Node](https://img.shields.io/badge/node-%E2%89%A520.16-339933)
 
-**Live demo:** Frontend `https://hack-matrix-hackathon-1.onrender.com` · API `https://<your-api>.onrender.com/api/health`
+**Live Demo:** [SmartOnboard](https://hack-matrix-hackathon-1.onrender.com)
 
 ---
 
