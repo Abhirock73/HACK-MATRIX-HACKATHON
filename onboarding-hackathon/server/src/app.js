@@ -1,0 +1,31 @@
+// Express app setup — kept separate from server.js so Supertest can import it.
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const morgan = require('morgan');
+const env = require('./config/env');
+const errorHandler = require('./middleware/errorHandler');
+
+const app = express();
+
+app.use(helmet());
+app.use(cors({ origin: env.clientUrl }));
+app.use(express.json({ limit: '100kb' }));
+if (env.nodeEnv !== 'test') app.use(morgan('dev'));
+
+app.get('/api/health', (req, res) => {
+  res.json({ success: true, data: { status: 'ok', aiMode: env.aiMode } });
+});
+
+// TODO (B): mount module routes
+// app.use('/api/auth', require('./modules/auth/auth.routes'));
+// app.use('/api/applications', require('./modules/applications/applications.routes'));
+// app.use('/api/reviewer', require('./modules/reviewer/reviewer.routes'));
+
+app.use((req, res) => {
+  res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Route not found' } });
+});
+
+app.use(errorHandler);
+
+module.exports = app;
