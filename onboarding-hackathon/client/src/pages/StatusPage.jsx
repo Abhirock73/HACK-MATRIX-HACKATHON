@@ -77,7 +77,9 @@ export default function StatusPage() {
           <h2 className="font-semibold text-slate-700">What to fix</h2>
 
           {reviewerDecision?.note && <Alert type="warning" title="Note from the reviewer">{reviewerDecision.note}</Alert>}
-          {aiResult?.suggestedMessage && <Alert type="info">{aiResult.suggestedMessage}</Alert>}
+          {(aiResult?.suggestedMessage || aiResult?.customerMessage) && (
+            <Alert type="info">{aiResult.suggestedMessage || aiResult.customerMessage}</Alert>
+          )}
 
           {failedRules.length > 0 && (
             <ul className="list-inside list-disc text-sm text-slate-700">
@@ -102,7 +104,7 @@ export default function StatusPage() {
                     <tr key={m.field} className="border-t border-slate-100">
                       <td className="py-2 pr-4 font-medium">{FIELD_LABELS[m.field] || m.field}</td>
                       <td className="py-2 pr-4">{m.formValue || '—'}</td>
-                      <td className="py-2">{m.docValue || 'Not found'}</td>
+                      <td className="py-2">{m.docValue || m.documentValue || 'Not found'}</td>
                     </tr>
                   ))}
                 </tbody>

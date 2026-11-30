@@ -167,7 +167,10 @@ export default function ApplyPage() {
 
       {application?.status === 'NEEDS_INFO' && (
         <Alert type="warning" title="Please fix the following">
-          {application.reviewerDecision?.note || application.aiResult?.suggestedMessage || 'Please check your details and documents.'}
+          {application.reviewerDecision?.note ||
+            application.aiResult?.suggestedMessage ||
+            application.aiResult?.customerMessage ||
+            'Please check your details and documents.'}
         </Alert>
       )}
 

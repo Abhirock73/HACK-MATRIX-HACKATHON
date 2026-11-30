@@ -90,14 +90,19 @@ export default function ReviewerDashboardPage() {
                     <StatusBadge status={a.status} />
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-1">
-                      {a.riskFlags.length === 0 && <span className="text-slate-400">None</span>}
-                      {a.riskFlags.map((f) => (
-                        <span key={f} className="rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-                          ⚠ {RISK_FLAG_LABELS[f] || f}
-                        </span>
-                      ))}
-                    </div>
+                    {(() => {
+                      const flags = a.riskFlags || a.flags || [];
+                      if (!flags.length) return <span className="text-slate-400">None</span>;
+                      return (
+                        <div className="flex flex-wrap gap-1">
+                          {flags.map((f) => (
+                            <span key={f} className="rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                              ⚠ {RISK_FLAG_LABELS[f] || f}
+                            </span>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className={`px-4 py-3 ${a.mismatchCount ? 'font-semibold text-amber-700' : 'text-slate-400'}`}>
                     {a.mismatchCount}

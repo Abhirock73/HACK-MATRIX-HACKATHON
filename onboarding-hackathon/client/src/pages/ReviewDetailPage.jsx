@@ -85,7 +85,8 @@ export default function ReviewDetailPage() {
 
   const { form, documents = [], ruleResults = [], aiResult, history = [], status } = application;
   const mismatchFor = (field) => aiResult?.mismatches?.find((m) => m.field === field);
-  const riskFlags = aiResult?.riskFlags || [];
+  const riskFlags = aiResult?.riskFlags || aiResult?.flags || [];
+  const suggestedMsg = aiResult?.suggestedMessage || aiResult?.customerMessage;
   const canDecide = status === 'READY_FOR_REVIEW';
 
   return (
@@ -132,17 +133,18 @@ export default function ReviewDetailPage() {
             <tbody>
               {COMPARE_FIELDS.map((field) => {
                 const mismatch = mismatchFor(field);
+                const extractedVal = aiResult?.extractedFields?.[field] || aiResult?.extracted?.[field];
                 return (
                   <tr key={field} className="border-t border-slate-100">
                     <td className="py-2 pr-4 font-medium">{FIELD_LABELS[field]}</td>
                     <td className="py-2 pr-4">{form?.[field] || '—'}</td>
-                    <td className="py-2 pr-4">{aiResult?.extractedFields?.[field] || 'Not found'}</td>
+                    <td className="py-2 pr-4">{extractedVal || 'Not found'}</td>
                     <td className="py-2">
                       {mismatch ? (
                         <span className={`rounded px-2 py-0.5 text-xs font-semibold ${SEVERITY_CLASS[mismatch.severity] || ''}`}>
                           {mismatch.severity} mismatch
                         </span>
-                      ) : aiResult?.extractedFields?.[field] ? (
+                      ) : extractedVal ? (
                         <span className="text-xs text-green-700">✓ Match</span>
                       ) : (
                         <span className="text-xs text-slate-400">Not checked — verify manually</span>
@@ -159,9 +161,9 @@ export default function ReviewDetailPage() {
           <div><dt className="text-slate-500">Mobile</dt><dd>{form?.phone || '—'}</dd></div>
           <div><dt className="text-slate-500">Account type</dt><dd>{form?.accountType || '—'}</dd></div>
         </dl>
-        {aiResult?.suggestedMessage && (
+        {suggestedMsg && (
           <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-            <span className="font-medium">AI draft message to customer:</span> {aiResult.suggestedMessage}
+            <span className="font-medium">AI draft message to customer:</span> {suggestedMsg}
           </p>
         )}
       </Card>
