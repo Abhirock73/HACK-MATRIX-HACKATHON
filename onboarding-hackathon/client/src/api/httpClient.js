@@ -4,8 +4,13 @@ import axios from 'axios';
 export const TOKEN_KEY = 'smartonboard_token';
 export const USER_KEY = 'smartonboard_user';
 
+let baseURL = (import.meta.env.VITE_API_URL || 'https://hack-matrix-hackathon.onrender.com/api').trim().replace(/\/+$/, '');
+if (!baseURL.endsWith('/api')) {
+  baseURL += '/api';
+}
+
 const httpClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL,
   timeout: 30000,
 });
 
