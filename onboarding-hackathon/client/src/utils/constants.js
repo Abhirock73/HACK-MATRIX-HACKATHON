@@ -16,7 +16,13 @@ export const EDITABLE_STATUSES = ['DRAFT', 'NEEDS_INFO'];
 export const DOCUMENT_TYPES = [
   { type: 'ID_PROOF', label: 'ID proof', hint: 'Shows your name and date of birth' },
   { type: 'ADDRESS_PROOF', label: 'Address proof', hint: 'Shows your current address' },
+  { type: 'PAN_CARD', label: 'PAN card', hint: 'Shows your Permanent Account Number and photo' },
 ];
+
+export const getDocumentLabel = (type) => {
+  const match = DOCUMENT_TYPES.find((d) => d.type === type);
+  return match ? match.label : type.replace(/_/g, ' ');
+};
 
 export const FIELD_LABELS = {
   fullName: 'Full name',

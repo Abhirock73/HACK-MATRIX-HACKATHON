@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { reviewerApi } from '../api/services';
-import { FIELD_LABELS, RISK_FLAG_LABELS, SEVERITY_CLASS, formatDate } from '../utils/constants';
+import { FIELD_LABELS, RISK_FLAG_LABELS, SEVERITY_CLASS, formatDate, getDocumentLabel } from '../utils/constants';
 import StatusBadge from '../components/StatusBadge';
 import Alert from '../components/Alert';
 import Loading from '../components/Loading';
 import Button from '../components/Button';
+import BackButton from '../components/BackButton';
 
 const COMPARE_FIELDS = ['fullName', 'dob', 'address'];
 const DECISIONS = [
@@ -71,7 +72,16 @@ export default function ReviewDetailPage() {
   };
 
   if (loading) return <Loading />;
-  if (!application) return <Alert type="error">{error || 'Application not found'}</Alert>;
+  if (!application) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <BackButton to="/reviewer" label="Back to dashboard" />
+        </div>
+        <Alert type="error">{error || 'Application not found'}</Alert>
+      </div>
+    );
+  }
 
   const { form, documents = [], ruleResults = [], aiResult, history = [], status } = application;
   const mismatchFor = (field) => aiResult?.mismatches?.find((m) => m.field === field);
@@ -80,9 +90,9 @@ export default function ReviewDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/reviewer" className="text-sm text-blue-700 hover:underline">
-        ← Back to dashboard
-      </Link>
+      <div>
+        <BackButton to="/reviewer" label="Back to dashboard" />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-slate-800">{form?.fullName || 'Application'}</h1>
@@ -178,7 +188,7 @@ export default function ReviewDetailPage() {
             {documents.map((d) => (
               <details key={d.type} className="rounded-lg border border-slate-200 p-3">
                 <summary className="cursor-pointer text-sm font-medium">
-                  {d.type === 'ID_PROOF' ? 'ID proof' : 'Address proof'} — {d.fileName}
+                  {getDocumentLabel(d.type)} — {d.fileName}
                 </summary>
                 {/* Shown as plain text only (React escapes it), so nothing in a document can run. */}
                 <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-3 text-xs text-slate-700">

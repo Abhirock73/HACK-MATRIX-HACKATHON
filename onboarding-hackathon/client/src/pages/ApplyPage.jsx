@@ -10,6 +10,7 @@ import Button from '../components/Button';
 import Alert from '../components/Alert';
 import Loading from '../components/Loading';
 import StatusBadge from '../components/StatusBadge';
+import BackButton from '../components/BackButton';
 
 const EMPTY_FORM = { fullName: '', dob: '', email: '', phone: '', address: '', accountType: 'SAVINGS' };
 const REQUIRED = ['fullName', 'dob', 'email', 'phone', 'address'];
@@ -51,7 +52,12 @@ export default function ApplyPage() {
       .then(({ applications }) => {
         if (!active) return;
         const latest = applications[0];
-        if (latest && !EDITABLE_STATUSES.includes(latest.status)) return navigate('/status', { replace: true });
+        if (latest && !EDITABLE_STATUSES.includes(latest.status)) {
+          return navigate('/status', {
+            replace: true,
+            state: { info: 'Your application has already been submitted and cannot be edited right now.' },
+          });
+        }
         if (latest) {
           setApplication(latest);
           setForm({ ...EMPTY_FORM, ...latest.form });
@@ -99,7 +105,25 @@ export default function ApplyPage() {
   const handleUpload = async (file, type) => {
     const saved = application || (await save()); // uploads need an application id
     const data = await applicationApi.uploadDocument(saved.id, file, type);
-    setApplication(data.application);
+    
+    // Ensure existing documents are retained even if backend/mock returns a partial list
+    const returnedDocs = data?.application?.documents || [];
+    const hasCurrentType = returnedDocs.some((d) => d.type === type);
+    let mergedDocs = [...returnedDocs];
+    if (!hasCurrentType) {
+      mergedDocs.push({ type, fileName: file.name, uploadedAt: new Date().toISOString() });
+    }
+    if (saved?.documents) {
+      const priorDocs = saved.documents.filter(
+        (pd) => !mergedDocs.some((md) => md.type === pd.type)
+      );
+      mergedDocs = [...mergedDocs, ...priorDocs];
+    }
+
+    setApplication({
+      ...(data?.application || saved),
+      documents: mergedDocs,
+    });
   };
 
   const handleSubmit = async () => {
@@ -129,6 +153,10 @@ export default function ApplyPage() {
 
   return (
     <div className="space-y-6">
+      <div>
+        <BackButton to="/status" label="Back to status" />
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Open a Savings Account</h1>

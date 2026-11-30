@@ -7,7 +7,14 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   const { user } = useAuth();
   const location = useLocation();
 
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to={homeFor(user.role)} replace />;
+  if (!user) {
+    const fullPath = location.pathname + location.search;
+    return <Navigate to="/login" replace state={{ from: fullPath }} />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to={homeFor(user.role)} replace />;
+  }
+
   return children;
 }
